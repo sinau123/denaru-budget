@@ -19,7 +19,7 @@ const service = vi.hoisted(() => ({
 vi.mock("@/lib/api/budget-service", () => service);
 vi.mock("./auth-provider", () => ({ useUserId: () => "user-1" }));
 
-import { I18nProvider } from "./i18n-provider";
+import { I18nProvider } from "./providers/i18n-provider";
 import { TransactionForm } from "./transaction-form";
 
 const today = todayJakarta();

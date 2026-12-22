@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { useI18n } from "../i18n-provider";
+import { useI18n } from "../providers/i18n-provider";
 import { cx } from "./cx";
 
 type DialogProps = {

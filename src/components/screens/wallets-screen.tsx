@@ -11,7 +11,7 @@ import { formatDateLong } from "@/lib/date-utils";
 import { formatRupiah, sumRupiah } from "@/lib/money-utils";
 
 import { AccountForm } from "../account-form";
-import { rich, useI18n } from "../i18n-provider";
+import { rich, useI18n } from "../providers/i18n-provider";
 import { useTransactionDialog } from "../transaction-dialog";
 import { Button } from "../ui/button";
 import { cx } from "../ui/cx";

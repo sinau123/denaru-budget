@@ -7,7 +7,7 @@ import type { TransactionFilters } from "@/lib/api/api-types";
 import { downloadCsv, exportTransactionsCsv } from "@/lib/api/export-service";
 import { todayJakarta } from "@/lib/date-utils";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { Button } from "./ui/button";
 import { Notice } from "./ui/notice";
 

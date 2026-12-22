@@ -8,8 +8,8 @@ import { errorMessage } from "@/lib/api/api-errors";
 import { readLocal, writeLocal } from "@/lib/local-state";
 
 import { AccountForm } from "../account-form";
-import { useAuth, useUserId } from "../auth-provider";
-import { useI18n } from "../i18n-provider";
+import { useAuth, useUserId } from "../providers/auth-provider";
+import { useI18n } from "../providers/i18n-provider";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 

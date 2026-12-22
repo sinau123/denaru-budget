@@ -2,7 +2,7 @@
 
 import { LOCALES, LOCALE_NAMES } from "@/lib/i18n/locales";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { cx } from "./ui/cx";
 import { Segmented } from "./ui/segmented";
 

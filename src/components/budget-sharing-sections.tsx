@@ -7,7 +7,7 @@ import { errorMessage } from "@/lib/api/api-errors";
 import type { BudgetMember, SharedBudget } from "@/lib/api/api-types";
 import { inviteBudgetMember, removeBudgetMember, respondBudgetInvite } from "@/lib/api/budget-service";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 import { Field, inputClass } from "./ui/field";

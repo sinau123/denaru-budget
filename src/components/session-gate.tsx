@@ -6,8 +6,8 @@ import { useEffect } from "react";
 import { useProfile, useResetOnBudgetChange } from "@/hooks/use-budget-data";
 import { errorMessage } from "@/lib/api/api-errors";
 
-import { useAuth } from "./auth-provider";
-import { useI18n } from "./i18n-provider";
+import { useAuth } from "./providers/auth-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { Button } from "./ui/button";
 import { Notice } from "./ui/notice";
 

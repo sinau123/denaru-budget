@@ -4,7 +4,7 @@ import type { DailyTotal, TransactionRow } from "@/lib/api/api-types";
 import { relativeDayLabel, todayJakarta } from "@/lib/date-utils";
 import { formatRupiah, sumRupiah } from "@/lib/money-utils";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { TransactionAudit } from "./transaction-audit";
 import { cx } from "./ui/cx";
 

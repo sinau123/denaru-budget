@@ -2,7 +2,7 @@
 
 import { currentMonthJakarta, formatMonth, shiftMonth } from "@/lib/date-utils";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 
 export function MonthSwitcher({ month, onChange }: { month: string; onChange: (month: string) => void }) {
   const { t, locale } = useI18n();

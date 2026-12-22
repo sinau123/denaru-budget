@@ -10,7 +10,7 @@ import { flattenCategories } from "@/lib/category-utils";
 import { addDays, currentMonthJakarta, formatMonth, isMonth, monthRange, shiftMonth } from "@/lib/date-utils";
 
 import { ExportButton } from "../export-button";
-import { useI18n } from "../i18n-provider";
+import { useI18n } from "../providers/i18n-provider";
 import { useTransactionDialog } from "../transaction-dialog";
 import { TransactionList } from "../transaction-list";
 import { Button } from "../ui/button";

@@ -11,7 +11,7 @@ import { formatDateShort, monthRange, todayJakarta } from "@/lib/date-utils";
 import { formatRupiah } from "@/lib/money-utils";
 
 import { DailyExpenseChart } from "./daily-chart";
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { Button } from "./ui/button";
 import { cx } from "./ui/cx";
 import { inputClass } from "./ui/field";

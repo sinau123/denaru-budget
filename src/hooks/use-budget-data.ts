@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 
-import { useUserId } from "@/components/auth-provider";
+import { useUserId } from "@/components/providers/auth-provider";
 import type { TransactionFilters } from "@/lib/api/api-types";
 import {
   PAGE_SIZE,

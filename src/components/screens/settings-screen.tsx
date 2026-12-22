@@ -8,10 +8,10 @@ import type { Category, CategoryType } from "@/lib/api/api-types";
 import { createCategory, setCategoryArchived, updateCategory, updateProfile } from "@/lib/api/budget-service";
 import { flattenCategories } from "@/lib/category-utils";
 
-import { useAuth } from "../auth-provider";
+import { useAuth } from "../providers/auth-provider";
 import { ActiveBudgetSection, IncomingInvitesSection, ShareBudgetSection } from "../budget-sharing-sections";
 import { ExportButton } from "../export-button";
-import { useI18n } from "../i18n-provider";
+import { useI18n } from "../providers/i18n-provider";
 import { LanguageSwitcher } from "../language-switcher";
 import { TelegramSection } from "../telegram-section";
 import { Button } from "../ui/button";

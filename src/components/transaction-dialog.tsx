@@ -5,7 +5,7 @@ import { createContext, use, useCallback, useMemo, useState } from "react";
 import type { Transaction, TransactionRow, TransactionType } from "@/lib/api/api-types";
 import { formatRupiah } from "@/lib/money-utils";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { TransactionAudit } from "./transaction-audit";
 import { TransactionForm } from "./transaction-form";
 import { Dialog } from "./ui/dialog";

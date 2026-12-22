@@ -3,8 +3,8 @@
 import type { TransactionRow } from "@/lib/api/api-types";
 import { formatDateTime } from "@/lib/date-utils";
 
-import { useUserId } from "./auth-provider";
-import { useI18n } from "./i18n-provider";
+import { useUserId } from "./providers/auth-provider";
+import { useI18n } from "./providers/i18n-provider";
 
 type AuditRow = Pick<TransactionRow, "created_by" | "created_by_name" | "updated_by" | "updated_by_name" | "updated_at">;
 

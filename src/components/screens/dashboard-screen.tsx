@@ -11,7 +11,7 @@ import { currentMonthJakarta, formatMonth, isMonth } from "@/lib/date-utils";
 import { formatRupiah, sumRupiah } from "@/lib/money-utils";
 
 import { DailyExpenseSection } from "../daily-expense-section";
-import { useI18n } from "../i18n-provider";
+import { useI18n } from "../providers/i18n-provider";
 import { MonthSwitcher } from "../month-switcher";
 import { useTransactionDialog } from "../transaction-dialog";
 import { Button } from "../ui/button";

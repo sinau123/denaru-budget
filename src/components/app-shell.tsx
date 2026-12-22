@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useActiveBudget } from "@/hooks/use-budget-data";
 
 import { ConnectionBanner } from "./connection-banner";
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { useTransactionDialog } from "./transaction-dialog";
 import { cx } from "./ui/cx";
 

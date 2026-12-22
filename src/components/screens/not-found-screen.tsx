@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useI18n } from "../i18n-provider";
+import { useI18n } from "../providers/i18n-provider";
 
 export function NotFoundScreen() {
   const { t } = useI18n();

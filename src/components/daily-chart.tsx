@@ -7,7 +7,7 @@ import { formatDateLong, formatDateShort } from "@/lib/date-utils";
 import { INTL_TAG } from "@/lib/i18n/locales";
 import { formatRupiah, rupiahToChartNumber } from "@/lib/money-utils";
 
-import { useI18n } from "./i18n-provider";
+import { useI18n } from "./providers/i18n-provider";
 
 type Point = { date: string; label: string; value: number; raw: string };
 

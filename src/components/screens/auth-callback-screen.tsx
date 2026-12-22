@@ -3,8 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
-import { useAuth } from "../auth-provider";
-import { useI18n } from "../i18n-provider";
+import { useAuth } from "../providers/auth-provider";
+import { useI18n } from "../providers/i18n-provider";
 
 /** supabase-js exchanges the PKCE code automatically (detectSessionInUrl). */
 export function AuthCallbackScreen() {

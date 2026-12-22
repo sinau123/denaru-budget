@@ -16,8 +16,8 @@ import {
 } from "@/lib/api/budget-service";
 import { queryKeys } from "@/lib/api/query-keys";
 
-import { useUserId } from "./auth-provider";
-import { useI18n } from "./i18n-provider";
+import { useUserId } from "./providers/auth-provider";
+import { useI18n } from "./providers/i18n-provider";
 import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 import { Field, inputClass } from "./ui/field";

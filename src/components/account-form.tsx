@@ -9,7 +9,7 @@ import { type AccountInput, createAccount, updateAccount } from "@/lib/api/budge
 import { formatDateLong, isIsoDate, todayJakarta } from "@/lib/date-utils";
 import { formatRupiah, validateRupiah } from "@/lib/money-utils";
 
-import { rich, useI18n } from "./i18n-provider";
+import { rich, useI18n } from "./providers/i18n-provider";
 import { Button } from "./ui/button";
 import { Field, inputClass } from "./ui/field";
 import { MoneyInput } from "./ui/money-input";
