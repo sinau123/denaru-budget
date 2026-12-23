@@ -9,6 +9,7 @@
 // - TelegramRejectedError: the reply can never be delivered (bot blocked,
 //   message gone) → the update is acknowledged.
 
+import { getNotifiedUsersAfterCreateTransaction } from "../api/budget-service";
 import { todayJakarta } from "../date-utils";
 import { BotDbRejectedError, type BotContext, type BotDb, type BotDraft, type TelegramIdentity } from "./bot-db";
 import {
@@ -314,6 +315,7 @@ async function runAction(
       // "hari ini/kemarin" relative to when it was saved, even on a late retry.
       const savedOn = todayJakarta(result.draft.committed_at ? new Date(result.draft.committed_at) : new Date());
       await edit(savedText(result.draft, result.transaction.id, deps.appUrl, savedOn));
+      getNotifiedUsersAfterCreateTransaction(result.draft.account_id || undefined)
       return "Tersimpan";
     }
     case "cancel": {
