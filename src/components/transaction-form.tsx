@@ -5,10 +5,10 @@ import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { useAccounts, useCategories, useInvalidateUserData } from "@/hooks/use-budget-data";
+import { useAccounts, useCategories, useInvalidateUserData, useProfile } from "@/hooks/use-budget-data";
 import { ApiError, NetworkError, SessionExpiredError, errorMessage } from "@/lib/api/api-errors";
 import type { Account, Transaction, TransactionInput, TransactionRow, TransactionType } from "@/lib/api/api-types";
-import { createTransaction, deleteTransaction, getTransaction, updateTransaction } from "@/lib/api/budget-service";
+import { createTransaction, deleteTransaction, getNotifiedUsersAfterCreateTransaction, getTransaction, updateTransaction } from "@/lib/api/budget-service";
 import { flattenCategories } from "@/lib/category-utils";
 import { formatDateLong, isIsoDate, todayJakarta } from "@/lib/date-utils";
 import type { Dictionary } from "@/lib/i18n/dictionary-id";
@@ -21,6 +21,8 @@ import { Field, inputClass } from "./ui/field";
 import { MoneyInput } from "./ui/money-input";
 import { Notice } from "./ui/notice";
 import { Segmented } from "./ui/segmented";
+import { ofetch } from "ofetch";
+import { useAuth } from "./providers/auth-provider";
 
 const TRANSACTION_TYPES: readonly TransactionType[] = ["expense", "income", "transfer"];
 
@@ -110,10 +112,11 @@ export function TransactionForm(props: TransactionFormProps) {
 function TransactionFormInner({
   transaction,
   defaultType = "expense",
-  onDone,
+  onDone: onDoneExt,
   accounts,
   categories,
 }: TransactionFormProps & { accounts: Account[]; categories: NonNullable<ReturnType<typeof useCategories>["data"]> }) {
+  const profile = useProfile();
   const invalidate = useInvalidateUserData();
   const { t, locale } = useI18n();
   const f = t.transactionForm;
@@ -177,6 +180,26 @@ function TransactionFormInner({
       occurred_on: v.occurred_on,
       note: v.note.trim(),
     };
+  }
+
+  function onDone(params: Parameters<typeof onDoneExt>[0]) {
+    getNotifiedUsersAfterCreateTransaction().then((users) => {
+      const fids = users.map((user) => user.fid);
+
+      if (fids.length === 0) {
+        return;
+      }
+
+      ofetch("/api/notifications/send", {
+        method: "POST",
+        body: {
+          fids: fids.join(","),
+          body: `New Transaction from ${profile.data?.display_name}`,
+          title: note,
+        },
+      });
+    });
+    return onDoneExt(params);
   }
 
   function handleFailure(error: unknown) {

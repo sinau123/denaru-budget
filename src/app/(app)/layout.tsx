@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell";
+import { FirebaseMessagingRegister } from "@/components/firebase-messaging-register";
 import { RequireOnboarded, RequireSession } from "@/components/session-gate";
 import { TransactionDialogProvider } from "@/components/transaction-dialog";
 
@@ -14,6 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <AppShell>{children}</AppShell>
         </TransactionDialogProvider>
       </RequireOnboarded>
+      <FirebaseMessagingRegister />
     </RequireSession>
   );
 }

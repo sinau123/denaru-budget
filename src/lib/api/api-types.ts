@@ -199,3 +199,9 @@ export type TelegramLinkToken = {
   code: string;
   expires_at: string;
 };
+
+export type UserNotification = {
+  user_id: string,
+  display_name: string,
+  fid: string
+}

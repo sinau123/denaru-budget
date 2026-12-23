@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode } from "react";
 
 import type { PublicEnv } from "@/lib/configs/public-env";
 
@@ -15,7 +15,7 @@ export function RuntimeConfigProvider({
   children,
   config,
 }: RuntimeConfigProviderProps) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.APP_RUNTIME_CONFIG = config;
   }, [config]);
 

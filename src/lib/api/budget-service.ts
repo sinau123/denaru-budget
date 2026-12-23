@@ -16,6 +16,7 @@ import type {
   TransactionFilters,
   TransactionInput,
   TransactionRow,
+  UserNotification,
 } from "./api-types";
 
 export const PAGE_SIZE = 50;
@@ -230,4 +231,16 @@ export function cursorOf(row: TransactionRow): TransactionCursor {
 
 export function getDashboard(from: string, to: string) {
   return callRpc<Dashboard>("get_dashboard", { p_from: from, p_to: to });
+}
+
+
+export function getNotifiedUsersAfterCreateTransaction() {
+  return callRpc<UserNotification[]>("get_budget_notification_installations");
+}
+
+export function registerDeviceID(fcmToken: string) {
+  return callRpc<UserNotification[]>("register_push_installation", {
+    p_fid: fcmToken,
+    p_user_agent: navigator.userAgent,
+  });
 }

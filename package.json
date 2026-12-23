@@ -16,7 +16,12 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema api > src/lib/api/database.types.ts",
-    "db:backup": "node --env-file=.env scripts/backup-db.mjs"
+    "db:backup": "node --env-file=.env scripts/backup-db.mjs",
+    "db:stop": "supabase stop",
+    "db:migrate": "supabase migration up",
+    "db:migrate_down": "supabase migration down",
+    "db:push": "supabase db push",
+    "db:diff": "supabase db diff"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
@@ -25,7 +30,9 @@
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",
     "firebase": "^13.5.0",
+    "firebase-admin": "^14.7.0",
     "next": "16.4.0",
+    "ofetch": "^1.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.89.0",

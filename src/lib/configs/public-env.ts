@@ -8,6 +8,8 @@ const publicEnvSchema = z.object({
   FIREBASE_MESSAGING_SENDER_ID: z.string(),
   FIREBASE_APP_ID: z.string(),
   FIREBASE_VAPID_KEY: z.string(),
+  SUPABASE_URL: z.string(),
+  SUPABASE_PUBLISHABLE_KEY: z.string(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -23,5 +25,7 @@ export function getPublicEnv(): PublicEnv {
       process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ?? "",
     FIREBASE_APP_ID: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "",
     FIREBASE_VAPID_KEY: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY ?? "",
+    SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+    SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
   });
 }
