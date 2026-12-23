@@ -195,7 +195,7 @@ function TransactionFormInner({
           method: "POST",
           body: {
             fids: fids.join(","),
-            body: `New Transaction from ${profile.data?.display_name}`,
+            body: `New transaction from ${profile.data?.display_name}`,
             title: `${formatRupiah(getValues("amount"))} ${note}`,
           },
         });

@@ -9,7 +9,7 @@
 // - TelegramRejectedError: the reply can never be delivered (bot blocked,
 //   message gone) → the update is acknowledged.
 
-import { ofetch } from "ofetch";
+import { firebaseMessaging } from "@/lib/firebase-messaging/firebase-messaging-server";
 import { getNotifiedUsersAfterCreateTransaction } from "../api/budget-service";
 import { todayJakarta } from "../date-utils";
 import { formatRupiah } from "../money-utils";
@@ -326,11 +326,12 @@ async function runAction(
           return;
         }
 
-        ofetch("/api/notifications/send", {
-          method: "POST",
-          body: {
-            fids: fids.join(","),
-            body: `New Transaction from ${result.draft.account_name}`,
+        // Send notification to all registered devices
+        firebaseMessaging.sendEachForMulticast({
+          fids,
+          data: {
+            type: "general",
+            body: `New transaction from ${result.draft.account_name}`,
             title: `${formatRupiah(result.draft.amount_rupiah || "0")} ${result.draft.note}`,
           },
         });
