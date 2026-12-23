@@ -20,19 +20,62 @@ export async function GET() {
     importScripts("https://www.gstatic.com/firebasejs/${firebaseVersion}/firebase-messaging-compat.js");
 
     firebase.initializeApp(${JSON.stringify(firebaseConfig)});
-
     const messaging = firebase.messaging();
 
     messaging.onBackgroundMessage((payload) => {
-      const title = payload.data?.title ?? "New Notification";
-      const options = {
-        body: payload.data?.body,
-        data: payload.data,
-        icon: "/icons/icon-512.png",
+      console.log("[firebase-messaging-sw.js] Background message:", payload);
+
+      const notificationTitle =
+        payload.data?.title || "New notification";
+
+      const notificationOptions = {
+        body: payload.data?.body || "",
+        icon: "/icons/icon-192.png",
+        data: {
+          url: payload.data?.url || "/",
+        },
       };
 
-      self.registration.showNotification(title, options);
+      return self.registration.showNotification(
+        notificationTitle,
+        notificationOptions
+      );
     });
+
+    self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+
+    const targetUrl = new URL(
+      event.notification.data?.url || "/",
+      self.location.origin
+    ).href;
+
+    event.waitUntil(
+      (async () => {
+        const windowClients = await clients.matchAll({
+          type: "window",
+          includeUncontrolled: true,
+        });
+
+        // Find an existing tab from the same origin
+        for (const client of windowClients) {
+          if (new URL(client.url).origin === self.location.origin) {
+            await client.focus();
+
+            // Navigate the existing tab if necessary
+            if (client.url !== targetUrl && "navigate" in client) {
+              await client.navigate(targetUrl);
+            }
+
+            return;
+          }
+        }
+
+        // No existing tab found
+        await clients.openWindow(targetUrl);
+      })()
+    );
+  });
   `;
 
   return new NextResponse(swContent, {

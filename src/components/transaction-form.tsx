@@ -154,7 +154,7 @@ function TransactionFormInner({
           note: "",
         },
   });
-  const { register, control, handleSubmit, formState, setValue, setError, reset } = form;
+  const { register, control, handleSubmit, formState, setValue, setError, reset, getValues } = form;
   const type = useWatch({ control, name: "type" });
   const accountId = useWatch({ control, name: "account_id" });
   const note = useWatch({ control, name: "note" });
@@ -195,7 +195,7 @@ function TransactionFormInner({
         body: {
           fids: fids.join(","),
           body: `New Transaction from ${profile.data?.display_name}`,
-          title: note,
+          title: `${formatRupiah(getValues("amount"))} ${note}`,
         },
       });
     });
