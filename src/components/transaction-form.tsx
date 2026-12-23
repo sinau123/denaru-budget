@@ -183,7 +183,7 @@ function TransactionFormInner({
   }
 
   function onDone(params: Parameters<typeof onDoneExt>[0]) {
-    getNotifiedUsersAfterCreateTransaction().then((users) => {
+    getNotifiedUsersAfterCreateTransaction(profile.data?.id).then((users) => {
       const fids = users.map((user) => user.fid);
 
       if (fids.length === 0) {
