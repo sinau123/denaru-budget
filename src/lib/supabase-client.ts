@@ -24,7 +24,7 @@ export function getSupabase() {
 
   const { url, key } = (() => {
     let url, key;
-    if (typeof window === undefined) {
+    if (typeof window === "undefined") {
       url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     } else {
