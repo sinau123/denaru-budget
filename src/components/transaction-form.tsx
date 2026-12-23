@@ -183,22 +183,24 @@ function TransactionFormInner({
   }
 
   function onDone(params: Parameters<typeof onDoneExt>[0]) {
-    getNotifiedUsersAfterCreateTransaction(profile.data?.id).then((users) => {
-      const fids = users.map((user) => user.fid);
+    if (params.action === "created") {
+      getNotifiedUsersAfterCreateTransaction(profile.data?.id).then((users) => {
+        const fids = users.map((user) => user.fid);
 
-      if (fids.length === 0) {
-        return;
-      }
+        if (fids.length === 0) {
+          return;
+        }
 
-      ofetch("/api/notifications/send", {
-        method: "POST",
-        body: {
-          fids: fids.join(","),
-          body: `New Transaction from ${profile.data?.display_name}`,
-          title: `${formatRupiah(getValues("amount"))} ${note}`,
-        },
+        ofetch("/api/notifications/send", {
+          method: "POST",
+          body: {
+            fids: fids.join(","),
+            body: `New Transaction from ${profile.data?.display_name}`,
+            title: `${formatRupiah(getValues("amount"))} ${note}`,
+          },
+        });
       });
-    });
+    }
     return onDoneExt(params);
   }
 

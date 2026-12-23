@@ -9,8 +9,10 @@
 // - TelegramRejectedError: the reply can never be delivered (bot blocked,
 //   message gone) → the update is acknowledged.
 
+import { ofetch } from "ofetch";
 import { getNotifiedUsersAfterCreateTransaction } from "../api/budget-service";
 import { todayJakarta } from "../date-utils";
+import { formatRupiah } from "../money-utils";
 import { BotDbRejectedError, type BotContext, type BotDb, type BotDraft, type TelegramIdentity } from "./bot-db";
 import {
   backRow,
@@ -315,7 +317,24 @@ async function runAction(
       // "hari ini/kemarin" relative to when it was saved, even on a late retry.
       const savedOn = todayJakarta(result.draft.committed_at ? new Date(result.draft.committed_at) : new Date());
       await edit(savedText(result.draft, result.transaction.id, deps.appUrl, savedOn));
-      getNotifiedUsersAfterCreateTransaction(result.draft.account_id || undefined)
+      getNotifiedUsersAfterCreateTransaction(
+        result.draft.account_id || undefined,
+      ).then((users) => {
+        const fids = users.map((user) => user.fid);
+
+        if (fids.length === 0) {
+          return;
+        }
+
+        ofetch("/api/notifications/send", {
+          method: "POST",
+          body: {
+            fids: fids.join(","),
+            body: `New Transaction from ${result.draft.account_name}`,
+            title: `${formatRupiah(result.draft.amount_rupiah || "0")} ${result.draft.note}`,
+          },
+        });
+      });
       return "Tersimpan";
     }
     case "cancel": {
