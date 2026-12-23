@@ -238,6 +238,7 @@ export function getNotifiedUsersAfterCreateTransaction(creatorId?: string) {
   return callRpc<UserNotification[]>(
     "get_budget_notification_installations",
     creatorId ? { p_creator_id: creatorId } : {},
+    true
   );
 }
 

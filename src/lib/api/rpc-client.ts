@@ -21,10 +21,10 @@ export function onSessionExpired(listener: SessionExpiredListener): () => void {
  *
  * Logs never include payloads, amounts or notes — only the operation and code.
  */
-export async function callRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function callRpc<T>(fn: string, args: Record<string, unknown> = {}, omitAuth?: boolean): Promise<T> {
   const supabase = getSupabase();
   const { data: sessionData } = await supabase.auth.getSession();
-  if (!sessionData.session) {
+  if (!sessionData.session && !omitAuth) {
     sessionListeners.forEach((l) => l());
     throw new SessionExpiredError();
   }
