@@ -95,6 +95,9 @@ export interface BotDb {
     who: TelegramIdentity,
     accountId: string,
   ): Promise<{ budget: BotBudget; default_account_id: string; account_name: string }>;
+  getNotifiedUsersAfterCreateTransaction(accountId: string): Promise<{user_id: string,
+  display_name: string,
+  fid: string}[]>;
 }
 
 /** A definite rejection from the database (RAISE 'CODE'). Shown to the user. */
@@ -219,6 +222,8 @@ export function createBotDb(config: { supabaseUrl: string; supabaseSecretKey: st
         p_chat_id: who.chatId,
         p_account_id: accountId,
       }),
+      getNotifiedUsersAfterCreateTransaction: (accountId) =>
+      rpc("get_budget_notification_installations", { p_creator_id: accountId }),
   };
 }
 

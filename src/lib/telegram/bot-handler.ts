@@ -13,7 +13,13 @@ import { firebaseMessaging } from "@/lib/firebase-messaging/firebase-messaging-s
 import { getNotifiedUsersAfterCreateTransaction } from "../api/budget-service";
 import { todayJakarta } from "../date-utils";
 import { formatRupiah } from "../money-utils";
-import { BotDbRejectedError, type BotContext, type BotDb, type BotDraft, type TelegramIdentity } from "./bot-db";
+import {
+  BotDbRejectedError,
+  type BotContext,
+  type BotDb,
+  type BotDraft,
+  type TelegramIdentity,
+} from "./bot-db";
 import {
   backRow,
   budgetChosenText,
@@ -36,8 +42,16 @@ import {
   type CallbackAction,
 } from "./bot-replies";
 import { parseAmountOnly, parseMessage } from "./parse-message";
-import { TelegramRejectedError, type InlineKeyboard, type TelegramClient } from "./telegram-api";
-import type { TelegramCallbackQuery, TelegramMessage, TelegramUpdate } from "./update-schema";
+import {
+  TelegramRejectedError,
+  type InlineKeyboard,
+  type TelegramClient,
+} from "./telegram-api";
+import type {
+  TelegramCallbackQuery,
+  TelegramMessage,
+  TelegramUpdate,
+} from "./update-schema";
 
 export type BotDeps = {
   db: BotDb;
@@ -52,13 +66,25 @@ type Reply = (html: string, keyboard?: InlineKeyboard) => Promise<void>;
 type ParsedCommand = { name: string; arg: string };
 
 // Rejections that make a draft message obsolete: its buttons are removed.
-const STALE_DRAFT_CODES = new Set(["DRAFT_NOT_FOUND", "DRAFT_CLOSED", "DRAFT_EXPIRED", "VERSION_CONFLICT", "BUDGET_CHANGED"]);
+const STALE_DRAFT_CODES = new Set([
+  "DRAFT_NOT_FOUND",
+  "DRAFT_CLOSED",
+  "DRAFT_EXPIRED",
+  "VERSION_CONFLICT",
+  "BUDGET_CHANGED",
+]);
 
-export async function handleUpdate(update: TelegramUpdate, deps: BotDeps): Promise<HandleOutcome> {
+export async function handleUpdate(
+  update: TelegramUpdate,
+  deps: BotDeps,
+): Promise<HandleOutcome> {
   const appMessage = getAppCommandMessage(update);
   if (appMessage) {
     try {
-      await deps.telegram.sendMessage(String(appMessage.chat.id), texts.app(deps.appUrl));
+      await deps.telegram.sendMessage(
+        String(appMessage.chat.id),
+        texts.app(deps.appUrl),
+      );
     } catch (error) {
       if (!(error instanceof TelegramRejectedError)) throw error;
     }
@@ -87,12 +113,25 @@ export async function handleUpdate(update: TelegramUpdate, deps: BotDeps): Promi
 // Messages
 // ---------------------------------------------------------------------------
 
-async function onMessage(message: TelegramMessage, updateId: string, deps: BotDeps): Promise<HandleOutcome> {
+async function onMessage(
+  message: TelegramMessage,
+  updateId: string,
+  deps: BotDeps,
+): Promise<HandleOutcome> {
   // Private chats with people only; groups are out of scope.
-  if (message.chat.type !== "private" || !message.from || message.from.is_bot) return "ignored";
+  if (message.chat.type !== "private" || !message.from || message.from.is_bot)
+    return "ignored";
 
-  const who: TelegramIdentity = { telegramUserId: String(message.from.id), chatId: String(message.chat.id) };
-  const reply: Reply = (html, keyboard) => deps.telegram.sendMessage(who.chatId, html, keyboard ? { keyboard } : undefined);
+  const who: TelegramIdentity = {
+    telegramUserId: String(message.from.id),
+    chatId: String(message.chat.id),
+  };
+  const reply: Reply = (html, keyboard) =>
+    deps.telegram.sendMessage(
+      who.chatId,
+      html,
+      keyboard ? { keyboard } : undefined,
+    );
 
   const text = message.text?.trim();
   if (!text) {
@@ -103,7 +142,15 @@ async function onMessage(message: TelegramMessage, updateId: string, deps: BotDe
   try {
     const command = parseCommand(text);
     if (command) {
-      await onCommand(command.name, command.arg, message, updateId, who, deps, reply);
+      await onCommand(
+        command.name,
+        command.arg,
+        message,
+        updateId,
+        who,
+        deps,
+        reply,
+      );
       return "handled";
     }
 
@@ -115,7 +162,11 @@ async function onMessage(message: TelegramMessage, updateId: string, deps: BotDe
     await onTransactionText(text, message, updateId, who, ctx, deps, reply);
   } catch (error) {
     if (!(error instanceof BotDbRejectedError)) throw error;
-    await reply(error.code === "TELEGRAM_NOT_LINKED" ? texts.notLinked(deps.appUrl) : rejectionText(error.code));
+    await reply(
+      error.code === "TELEGRAM_NOT_LINKED"
+        ? texts.notLinked(deps.appUrl)
+        : rejectionText(error.code),
+    );
   }
   return "handled";
 }
@@ -141,12 +192,17 @@ async function onCommand(
         return;
       }
       const ctx = await deps.db.getContext(who);
-      await reply(texts.welcome + (ctx.linked ? texts.help : texts.notLinked(deps.appUrl)));
+      await reply(
+        texts.welcome +
+          (ctx.linked ? texts.help : texts.notLinked(deps.appUrl)),
+      );
       return;
     }
     case "cancel": {
       const result = await deps.db.cancelDraft(updateId, who, null);
-      await reply(result.cancelled ? texts.draftCancelled : texts.noActiveDraft);
+      await reply(
+        result.cancelled ? texts.draftCancelled : texts.noActiveDraft,
+      );
       return;
     }
     case "last": {
@@ -167,7 +223,12 @@ async function onCommand(
       }
       // With a single budget there is nothing to pick; offer the default wallet instead.
       const askWallet = !ctx.default_account_id && ctx.accounts.length > 0;
-      const keyboard = ctx.budgets.length > 1 ? budgetKeyboard(ctx) : askWallet ? defaultWalletKeyboard(ctx) : undefined;
+      const keyboard =
+        ctx.budgets.length > 1
+          ? budgetKeyboard(ctx)
+          : askWallet
+            ? defaultWalletKeyboard(ctx)
+            : undefined;
       await reply(budgetText(ctx), keyboard);
       return;
     }
@@ -184,12 +245,20 @@ async function onCommand(
 
 function parseCommand(text: string): ParsedCommand | null {
   const command = /^\/([a-z_]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i.exec(text);
-  return command ? { name: command[1].toLowerCase(), arg: command[2]?.trim() ?? "" } : null;
+  return command
+    ? { name: command[1].toLowerCase(), arg: command[2]?.trim() ?? "" }
+    : null;
 }
 
 function getAppCommandMessage(update: TelegramUpdate): TelegramMessage | null {
   const message = update.message;
-  if (!message || message.chat.type !== "private" || !message.from || message.from.is_bot) return null;
+  if (
+    !message ||
+    message.chat.type !== "private" ||
+    !message.from ||
+    message.from.is_bot
+  )
+    return null;
   const text = message.text?.trim();
   return text && parseCommand(text)?.name === "app" ? message : null;
 }
@@ -213,7 +282,13 @@ async function onTransactionText(
   if (active?.status === "awaiting_amount") {
     const amount = parseAmountOnly(text);
     if (amount) {
-      const draft = await deps.db.updateDraft(updateId, who, active.id, active.version, { amount_rupiah: amount });
+      const draft = await deps.db.updateDraft(
+        updateId,
+        who,
+        active.id,
+        active.version,
+        { amount_rupiah: amount },
+      );
       await reply(draftText(draft, ctx.today, ctx), draftKeyboard(draft, ctx));
       return;
     }
@@ -221,27 +296,48 @@ async function onTransactionText(
 
   const parsed = parseMessage(
     text,
-    { accounts: ctx.accounts, categories: ctx.categories, defaultAccountId: ctx.default_account_id },
+    {
+      accounts: ctx.accounts,
+      categories: ctx.categories,
+      defaultAccountId: ctx.default_account_id,
+    },
     new Date(message.date * 1000),
   );
   if (parsed.kind === "unrecognized") {
-    await reply(active?.status === "awaiting_amount" ? texts.amountNotUnderstood : texts.unrecognized);
+    await reply(
+      active?.status === "awaiting_amount"
+        ? texts.amountNotUnderstood
+        : texts.unrecognized,
+    );
     return;
   }
 
-  const draft = await deps.db.createDraft(updateId, who, String(message.message_id), parsed.draft);
+  const draft = await deps.db.createDraft(
+    updateId,
+    who,
+    String(message.message_id),
+    parsed.draft,
+  );
   const notes: string[] = [];
   if (parsed.walletNotFound) notes.push(texts.walletNotFound);
-  else if (!draft.account_id && !ctx.default_account_id) notes.push(texts.noDefaultWallet);
+  else if (!draft.account_id && !ctx.default_account_id)
+    notes.push(texts.noDefaultWallet);
   const body = draftText(draft, ctx.today, ctx);
-  await reply(notes.length ? `${body}\n\n${notes.join("\n")}` : body, draftKeyboard(draft, ctx));
+  await reply(
+    notes.length ? `${body}\n\n${notes.join("\n")}` : body,
+    draftKeyboard(draft, ctx),
+  );
 }
 
 // ---------------------------------------------------------------------------
 // Buttons
 // ---------------------------------------------------------------------------
 
-async function onCallback(query: TelegramCallbackQuery, updateId: string, deps: BotDeps): Promise<HandleOutcome> {
+async function onCallback(
+  query: TelegramCallbackQuery,
+  updateId: string,
+  deps: BotDeps,
+): Promise<HandleOutcome> {
   const message = query.message;
   if (!message || message.chat.type !== "private" || query.from.is_bot) {
     await deps.telegram.answerCallbackQuery(query.id);
@@ -253,9 +349,17 @@ async function onCallback(query: TelegramCallbackQuery, updateId: string, deps: 
     return "ignored";
   }
 
-  const who: TelegramIdentity = { telegramUserId: String(query.from.id), chatId: String(message.chat.id) };
+  const who: TelegramIdentity = {
+    telegramUserId: String(query.from.id),
+    chatId: String(message.chat.id),
+  };
   const edit: Reply = (html, keyboard) =>
-    deps.telegram.editMessageText(who.chatId, String(message.message_id), html, keyboard ? { keyboard } : undefined);
+    deps.telegram.editMessageText(
+      who.chatId,
+      String(message.message_id),
+      html,
+      keyboard ? { keyboard } : undefined,
+    );
 
   try {
     const notice = await runAction(action, updateId, who, deps, edit);
@@ -267,7 +371,10 @@ async function onCallback(query: TelegramCallbackQuery, updateId: string, deps: 
     } else if (STALE_DRAFT_CODES.has(error.code)) {
       await edit(rejectionText(error.code));
     }
-    await deps.telegram.answerCallbackQuery(query.id, plain(rejectionText(error.code)));
+    await deps.telegram.answerCallbackQuery(
+      query.id,
+      plain(rejectionText(error.code)),
+    );
   }
   return "handled";
 }
@@ -297,7 +404,10 @@ async function runAction(
     const ctx = await db.getContext(who);
     if (!ctx.linked) throw new BotDbRejectedError("TELEGRAM_NOT_LINKED");
     const askWallet = !ctx.default_account_id && ctx.accounts.length > 0;
-    await edit(budgetChosenText(ctx), askWallet ? defaultWalletKeyboard(ctx) : undefined);
+    await edit(
+      budgetChosenText(ctx),
+      askWallet ? defaultWalletKeyboard(ctx) : undefined,
+    );
     return undefined;
   }
 
@@ -309,16 +419,27 @@ async function runAction(
 
   switch (action.kind) {
     case "save": {
-      const result = await db.commitDraft(updateId, who, action.draftId, action.version);
+      const result = await db.commitDraft(
+        updateId,
+        who,
+        action.draftId,
+        action.version,
+      );
       if (!result.transaction) {
         await edit(texts.savedDeleted);
         return undefined;
       }
       // "hari ini/kemarin" relative to when it was saved, even on a late retry.
-      const savedOn = todayJakarta(result.draft.committed_at ? new Date(result.draft.committed_at) : new Date());
-      await edit(savedText(result.draft, result.transaction.id, deps.appUrl, savedOn));
-      getNotifiedUsersAfterCreateTransaction(
-        result.draft.account_id || undefined,
+      const savedOn = todayJakarta(
+        result.draft.committed_at
+          ? new Date(result.draft.committed_at)
+          : new Date(),
+      );
+      await edit(
+        savedText(result.draft, result.transaction.id, deps.appUrl, savedOn),
+      );
+      db.getNotifiedUsersAfterCreateTransaction(
+        result.draft.account_id || "",
       ).then((users) => {
         const fids = users.map((user) => user.fid);
 
@@ -354,13 +475,26 @@ async function runAction(
   const ctx = await db.getContext(who);
   if (!ctx.linked) throw new BotDbRejectedError("TELEGRAM_NOT_LINKED");
   const draft = ctx.active_draft;
-  if (!draft || draft.id !== action.draftId) throw new BotDbRejectedError("DRAFT_CLOSED");
-  if (draft.version !== action.version) throw new BotDbRejectedError("VERSION_CONFLICT");
+  if (!draft || draft.id !== action.draftId)
+    throw new BotDbRejectedError("DRAFT_CLOSED");
+  if (draft.version !== action.version)
+    throw new BotDbRejectedError("VERSION_CONFLICT");
 
   const show = (d: BotDraft, suffix?: string, keyboard?: InlineKeyboard) =>
-    edit(suffix ? `${draftText(d, ctx.today, ctx)}\n\n${suffix}` : draftText(d, ctx.today, ctx), keyboard ?? draftKeyboard(d, ctx));
+    edit(
+      suffix
+        ? `${draftText(d, ctx.today, ctx)}\n\n${suffix}`
+        : draftText(d, ctx.today, ctx),
+      keyboard ?? draftKeyboard(d, ctx),
+    );
   const change = async (changes: Parameters<BotDb["updateDraft"]>[4]) => {
-    const updated = await db.updateDraft(updateId, who, draft.id, draft.version, changes);
+    const updated = await db.updateDraft(
+      updateId,
+      who,
+      draft.id,
+      draft.version,
+      changes,
+    );
     await show(updated);
   };
 
@@ -373,14 +507,24 @@ async function runAction(
       return undefined;
     case "editCategory": {
       const buttons = categoryButtons(draft, ctx);
-      await show(draft, buttons.length ? texts.chooseCategory : texts.noCategories, [...buttons, backRow(draft)]);
+      await show(
+        draft,
+        buttons.length ? texts.chooseCategory : texts.noCategories,
+        [...buttons, backRow(draft)],
+      );
       return undefined;
     }
     case "editWallet":
-      await show(draft, texts.chooseWallet, [...walletButtons(draft, ctx), backRow(draft)]);
+      await show(draft, texts.chooseWallet, [
+        ...walletButtons(draft, ctx),
+        backRow(draft),
+      ]);
       return undefined;
     case "editDate":
-      await show(draft, texts.chooseDate, [...dateButtons(draft, ctx.today), backRow(draft)]);
+      await show(draft, texts.chooseDate, [
+        ...dateButtons(draft, ctx.today),
+        backRow(draft),
+      ]);
       return undefined;
     case "editAmount":
       await change({ awaiting_amount: true });
