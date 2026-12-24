@@ -285,7 +285,7 @@ export function createBotDb(config: {
         p_account_id: accountId,
       }),
     getNotifiedUsersAfterCreateTransaction: (accountId) =>
-      rpc("get_budget_notification_installations", { p_creator_id: accountId }),
+      rpc("get_budget_notification_installations_from_accounts", { p_account_id: accountId }),
   };
 }
 
