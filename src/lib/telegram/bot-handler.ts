@@ -457,6 +457,8 @@ async function runAction(
             body: `New transaction from ${result.draft.account_name}`,
             title: `${formatRupiah(result.draft.amount_rupiah || "0")} ${result.draft.note}`,
           },
+        }).then(res => {
+          console.log(JSON.stringify(res))
         }).catch(err => {
           console.log(err)
         });
