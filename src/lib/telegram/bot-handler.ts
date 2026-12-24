@@ -443,6 +443,8 @@ async function runAction(
       ).then((users) => {
         const fids = users.map((user) => user.fid);
 
+        console.log(fids)
+
         if (fids.length === 0) {
           return;
         }
@@ -455,6 +457,8 @@ async function runAction(
             body: `New transaction from ${result.draft.account_name}`,
             title: `${formatRupiah(result.draft.amount_rupiah || "0")} ${result.draft.note}`,
           },
+        }).catch(err => {
+          console.log(err)
         });
       });
       return "Tersimpan";
