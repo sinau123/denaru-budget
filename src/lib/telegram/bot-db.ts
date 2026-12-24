@@ -27,7 +27,11 @@ export type BotDraft = {
   committed_at: string | null;
 };
 
-export type BotBudget = { owner_id: string; owner_name: string; is_own: boolean };
+export type BotBudget = {
+  owner_id: string;
+  owner_name: string;
+  is_own: boolean;
+};
 
 export type BotContext =
   | { linked: false }
@@ -39,7 +43,12 @@ export type BotContext =
       /** Own budget first, then accepted shares. */
       budgets: BotBudget[];
       default_account_id: string | null;
-      accounts: { id: string; name: string; type: "cash" | "bank" | "ewallet"; opened_on: string }[];
+      accounts: {
+        id: string;
+        name: string;
+        type: "cash" | "bank" | "ewallet";
+        opened_on: string;
+      }[];
       categories: {
         id: string;
         name: string;
@@ -81,23 +90,60 @@ export type DraftChanges = {
 export interface BotDb {
   receiveUpdate(updateId: string): Promise<{ replied: boolean }>;
   markReplied(updateId: string): Promise<void>;
-  claimLinkToken(code: string, who: TelegramIdentity & { username: string; firstName: string }): Promise<void>;
+  claimLinkToken(
+    code: string,
+    who: TelegramIdentity & { username: string; firstName: string },
+  ): Promise<void>;
   getContext(who: TelegramIdentity): Promise<BotContext>;
-  createDraft(updateId: string, who: TelegramIdentity, messageId: string, draft: DraftInput): Promise<BotDraft>;
-  updateDraft(updateId: string, who: TelegramIdentity, draftId: string, version: number, changes: DraftChanges): Promise<BotDraft>;
-  commitDraft(updateId: string, who: TelegramIdentity, draftId: string, version: number): Promise<CommitResult>;
-  cancelDraft(updateId: string, who: TelegramIdentity, draftId: string | null): Promise<{ cancelled: boolean; draft?: BotDraft }>;
-  recentTransactions(who: TelegramIdentity, limit: number): Promise<RecentTransaction[]>;
-  unlink(updateId: string, who: TelegramIdentity): Promise<{ unlinked: boolean }>;
-  setBudget(updateId: string, who: TelegramIdentity, ownerId: string): Promise<{ budget: BotBudget }>;
+  createDraft(
+    updateId: string,
+    who: TelegramIdentity,
+    messageId: string,
+    draft: DraftInput,
+  ): Promise<BotDraft>;
+  updateDraft(
+    updateId: string,
+    who: TelegramIdentity,
+    draftId: string,
+    version: number,
+    changes: DraftChanges,
+  ): Promise<BotDraft>;
+  commitDraft(
+    updateId: string,
+    who: TelegramIdentity,
+    draftId: string,
+    version: number,
+  ): Promise<CommitResult>;
+  cancelDraft(
+    updateId: string,
+    who: TelegramIdentity,
+    draftId: string | null,
+  ): Promise<{ cancelled: boolean; draft?: BotDraft }>;
+  recentTransactions(
+    who: TelegramIdentity,
+    limit: number,
+  ): Promise<RecentTransaction[]>;
+  unlink(
+    updateId: string,
+    who: TelegramIdentity,
+  ): Promise<{ unlinked: boolean }>;
+  setBudget(
+    updateId: string,
+    who: TelegramIdentity,
+    ownerId: string,
+  ): Promise<{ budget: BotBudget }>;
   setDefaultAccount(
     updateId: string,
     who: TelegramIdentity,
     accountId: string,
-  ): Promise<{ budget: BotBudget; default_account_id: string; account_name: string }>;
-  getNotifiedUsersAfterCreateTransaction(accountId: string): Promise<{user_id: string,
-  display_name: string,
-  fid: string}[]>;
+  ): Promise<{
+    budget: BotBudget;
+    default_account_id: string;
+    account_name: string;
+  }>;
+  getNotifiedUsersAfterCreateTransaction(
+    accountId: string,
+  ): Promise<{ user_id: string; display_name: string; fid: string }[]>;
 }
 
 /** A definite rejection from the database (RAISE 'CODE'). Shown to the user. */
@@ -118,17 +164,27 @@ export class BotDbUnavailableError extends Error {
 
 const TIMEOUT_MS = 8_000;
 
-export function createBotDb(config: { supabaseUrl: string; supabaseSecretKey: string; botId: string }): BotDb {
+export function createBotDb(config: {
+  supabaseUrl: string;
+  supabaseSecretKey: string;
+  botId: string;
+}): BotDb {
   const supabase = createClient(config.supabaseUrl, config.supabaseSecretKey, {
     db: { schema: "api" },
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
   });
   const bot = config.botId;
 
   async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
     let result;
     try {
-      result = await supabase.rpc(fn, args).abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+      result = await supabase
+        .rpc(fn, args)
+        .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
     } catch {
       log(fn, "NETWORK");
       throw new BotDbUnavailableError(fn);
@@ -143,8 +199,10 @@ export function createBotDb(config: { supabaseUrl: string; supabaseSecretKey: st
   }
 
   return {
-    receiveUpdate: (updateId) => rpc("tg_receive_update", { p_bot_id: bot, p_update_id: updateId }),
-    markReplied: (updateId) => rpc("tg_mark_replied", { p_bot_id: bot, p_update_id: updateId }),
+    receiveUpdate: (updateId) =>
+      rpc("tg_receive_update", { p_bot_id: bot, p_update_id: updateId }),
+    markReplied: (updateId) =>
+      rpc("tg_mark_replied", { p_bot_id: bot, p_update_id: updateId }),
     claimLinkToken: (code, who) =>
       rpc("tg_claim_link_token", {
         p_bot_id: bot,
@@ -155,7 +213,11 @@ export function createBotDb(config: { supabaseUrl: string; supabaseSecretKey: st
         p_first_name: who.firstName,
       }),
     getContext: (who) =>
-      rpc("tg_get_context", { p_bot_id: bot, p_telegram_user_id: who.telegramUserId, p_chat_id: who.chatId }),
+      rpc("tg_get_context", {
+        p_bot_id: bot,
+        p_telegram_user_id: who.telegramUserId,
+        p_chat_id: who.chatId,
+      }),
     createDraft: (updateId, who, messageId, draft) =>
       rpc("tg_create_draft", {
         p_bot_id: bot,
@@ -222,7 +284,7 @@ export function createBotDb(config: { supabaseUrl: string; supabaseSecretKey: st
         p_chat_id: who.chatId,
         p_account_id: accountId,
       }),
-      getNotifiedUsersAfterCreateTransaction: (accountId) =>
+    getNotifiedUsersAfterCreateTransaction: (accountId) =>
       rpc("get_budget_notification_installations", { p_creator_id: accountId }),
   };
 }

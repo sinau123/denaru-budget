@@ -65,6 +65,7 @@ function fakeDb(): { [K in keyof BotDb]: ReturnType<typeof vi.fn> } {
     unlink: vi.fn().mockResolvedValue({ unlinked: true }),
     setBudget: vi.fn().mockResolvedValue({ budget: BUDGETS[1] }),
     setDefaultAccount: vi.fn().mockResolvedValue({ budget: BUDGETS[1], default_account_id: CASH, account_name: "Tunai" }),
+    getNotifiedUsersAfterCreateTransaction: vi.fn(),
   };
 }
 
